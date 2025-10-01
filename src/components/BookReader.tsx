@@ -67,13 +67,6 @@ export function BookReader({ book, onClose }: BookReaderProps) {
     }
   };
 
-  const resetProgress = () => {
-    setCurrentPage(0);
-    if (user) {
-      localStorage.removeItem(`reading_progress_${user.id}_${book.id}`);
-    }
-  };
-
   const startReading = () => {
     if (!speechSynthesis) {
       alert('Text-to-speech is not supported in your browser');
@@ -134,6 +127,14 @@ export function BookReader({ book, onClose }: BookReaderProps) {
       startReading();
     }
   };
+
+  const resetProgress = () => {
+    setCurrentPage(0);
+    if (user) {
+      localStorage.removeItem(`reading_progress_${user.id}_${book.id}`);
+    }
+  };
+
   const handleKeyPress = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextPage();
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevPage();
@@ -156,7 +157,7 @@ export function BookReader({ book, onClose }: BookReaderProps) {
         <div className="flex items-center">
           <button
             onClick={onClose}
-            className="flex items-center text-gray-600 dark:text-gray-400 hover:text-saffron-600 dark:hover:text-saffron-400 transition-colors mr-4"
+            className="flex items-center bg-gray-100 dark:bg-gray-700 hover:bg-saffron-100 dark:hover:bg-saffron-900 text-gray-600 dark:text-gray-400 hover:text-saffron-600 dark:hover:text-saffron-400 transition-all duration-300 px-4 py-2 rounded-lg mr-4"
             title="Back to Books"
           >
             <ArrowLeft className="w-5 h-5 mr-1" />
@@ -167,27 +168,28 @@ export function BookReader({ book, onClose }: BookReaderProps) {
         </div>
         
         <div className="flex items-center space-x-4">
-          <button
-            onClick={toggleReading}
-            className={`flex items-center px-3 py-2 rounded-lg font-medium transition-all duration-300 ${
-              isReading
-                ? 'bg-maroon-600 hover:bg-maroon-700 text-white'
-                : 'bg-saffron-600 hover:bg-saffron-700 text-white'
-            }`}
-            title={isReading ? 'Stop Reading' : 'Start AI Reading'}
-          >
-            {isReading ? (
-              <>
-                <Pause className="w-4 h-4 mr-1" />
-                {language === 'hindi' ? 'रोकें' : 'Stop'}
-              </>
-            ) : (
-              <>
-                <Volume2 className="w-4 h-4 mr-1" />
-                {language === 'hindi' ? 'सुनें' : 'Listen'}
-              </>
-            )}
-          </button>
+          {/* Text-to-Speech Controls */}
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={startReading}
+              disabled={isReading}
+              className="flex items-center bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-3 py-2 rounded-lg font-medium transition-all duration-300"
+              title="Play Audio"
+            >
+              <Play className="w-4 h-4 mr-1" />
+              {language === 'hindi' ? 'चलाएं' : 'Play'}
+            </button>
+            <button
+              onClick={stopReading}
+              disabled={!isReading}
+              className="flex items-center bg-red-600 hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-3 py-2 rounded-lg font-medium transition-all duration-300"
+              title="Pause Audio"
+            >
+              <Pause className="w-4 h-4 mr-1" />
+              {language === 'hindi' ? 'रोकें' : 'Pause'}
+            </button>
+          </div>
+          
           <button
             onClick={resetProgress}
             className="flex items-center text-gray-600 dark:text-gray-400 hover:text-saffron-600 dark:hover:text-saffron-400 transition-colors"
@@ -196,9 +198,11 @@ export function BookReader({ book, onClose }: BookReaderProps) {
             <RotateCcw className="w-5 h-5 mr-1" />
             Reset
           </button>
+          
           <span className="text-sm text-gray-600 dark:text-gray-400">
             {language === 'hindi' ? 'पृष्ठ' : 'Page'} {currentPage + 1} {language === 'hindi' ? 'का' : 'of'} {book.pages[language].length}
           </span>
+          
           <button
             onClick={onClose}
             className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
@@ -221,12 +225,20 @@ export function BookReader({ book, onClose }: BookReaderProps) {
         <div className="max-w-4xl mx-auto p-8">
           {isReading && (
             <div className="mb-4 p-3 bg-saffron-50 dark:bg-saffron-900/20 border border-saffron-200 dark:border-saffron-800 rounded-lg flex items-center">
-              <Volume2 className="w-5 h-5 text-saffron-600 dark:text-saffron-400 mr-2 animate-pulse" />
+              <div className="flex items-center">
+                <Volume2 className="w-5 h-5 text-saffron-600 dark:text-saffron-400 mr-2 animate-pulse" />
+                <div className="flex space-x-1 mr-3">
+                  <div className="w-1 h-4 bg-saffron-600 dark:bg-saffron-400 animate-pulse"></div>
+                  <div className="w-1 h-4 bg-saffron-600 dark:bg-saffron-400 animate-pulse" style={{ animationDelay: '0.1s' }}></div>
+                  <div className="w-1 h-4 bg-saffron-600 dark:bg-saffron-400 animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                </div>
+              </div>
               <span className="text-saffron-700 dark:text-saffron-300 text-sm">
                 {language === 'hindi' ? 'AI पाठ पढ़ रहा है...' : 'AI is reading the text...'}
               </span>
             </div>
           )}
+          
           <div className="prose prose-lg dark:prose-invert max-w-none min-h-[60vh]">
             <div className="whitespace-pre-wrap leading-relaxed text-gray-800 dark:text-gray-200 overflow-y-auto">
               {book.pages[language][currentPage]}
@@ -267,7 +279,7 @@ export function BookReader({ book, onClose }: BookReaderProps) {
       {/* Instructions */}
       <div className="fixed top-20 right-4 bg-black/80 text-white text-sm p-3 rounded-lg">
         <div>← → or ↑ ↓ to navigate</div>
-        <div>SPACE to play/pause audio</div>
+        <div>SPACE to toggle audio</div>
         <div>ESC to close</div>
       </div>
     </div>
